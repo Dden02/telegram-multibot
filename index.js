@@ -406,7 +406,7 @@ bot.command('tiktok', async (ctx) => {
   } catch (e) { 
     console.log(e);
     ctx.reply('Gagal ambil video, coba lagi.'); 
-  });
+  }});
 bot.hears("🎵 Download TikTok", (ctx) => {
   ctx.reply("🎵 Kirim link TikTok-nya!\n\nContoh:\n/tiktok https://vt.tiktok.com/xxxxx");
 });
