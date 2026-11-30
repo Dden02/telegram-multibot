@@ -1,0 +1,13 @@
+{
+  "name": "telegram-multibot-pro",
+  "version": "2.0.0",
+  "description": "Telegram MultiBot Pro untuk Termux",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "telegraf": "^4.16.3"
+  }
+}
