@@ -433,31 +433,21 @@ bot.command("broadcast", async (ctx) => {
   }
   ctx.reply(`✅ Broadcast selesai.\nBerhasil: ${success}\nGagal: ${failed}`);
 });
-// === DOWNLOADER API - NO YT-DLP ===
 bot.command('tiktok', async (ctx) => {
   const url = ctx.message.text.split(' ')[1];
   if (!url) return ctx.reply('Kirim gini: /tiktok [link tiktok]');
   await ctx.reply('⏳ Lagi download TikTok...');
   try {
-    const headers = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' };
-    let video = null;
-    // Coba API 1
-    try {
-      const r1 = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`, { headers });
-      const j1 = await r1.json();
-      video = j1.data?.play;
-    } catch {}
-    // Coba API 2 kalo 1 gagal
-    if (!video) {
-      const r2 = await fetch(`https://api.tikwm.com/api/?url=${encodeURIComponent(url)}`, { headers });
-      const j2 = await r2.json();
-      video = j2.data?.play;
-    }
-    if (!video) return ctx.reply('Gagal ambil video, API lagi down. Coba lagi 1 menit.');
-    await ctx.replyWithVideo({ url: video }, { caption: 'Nih TikTok-nya, tanpa watermark!' });
+    const headers = { 'User-Agent': 'Mozilla/5.0' };
+    const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`, { headers });
+    const j = await r.json();
+    const videoUrl = j.data?.play;
+    if (!videoUrl) return ctx.reply('Gagal ambil video, coba link lain.');
+    const vRes = await fetch(videoUrl, { headers });
+    const buf = Buffer.from(await vRes.arrayBuffer());
+    await ctx.replyWithVideo({ source: buf, filename: 'tiktok.mp4' }, { caption: 'Nih TikTok-nya, tanpa watermark!' });
   } catch (e) { ctx.reply('Gagal: ' + e.message); }
 });
-
             
 bot.catch((err, ctx) => {
   console.error("Bot error:", err);
