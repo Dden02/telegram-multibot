@@ -439,10 +439,21 @@ bot.command('tiktok', async (ctx) => {
   if (!url) return ctx.reply('Kirim gini: /tiktok [link tiktok]');
   await ctx.reply('⏳ Lagi download TikTok...');
   try {
-    const res = await fetch(`https://api.tikwm.com/api/?url=${encodeURIComponent(url)}`);
-    const json = await res.json();
-    const video = json.data?.play;
-    if (!video) return ctx.reply('Gagal ambil video, coba link lain.');
+    const headers = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' };
+    let video = null;
+    // Coba API 1
+    try {
+      const r1 = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`, { headers });
+      const j1 = await r1.json();
+      video = j1.data?.play;
+    } catch {}
+    // Coba API 2 kalo 1 gagal
+    if (!video) {
+      const r2 = await fetch(`https://api.tikwm.com/api/?url=${encodeURIComponent(url)}`, { headers });
+      const j2 = await r2.json();
+      video = j2.data?.play;
+    }
+    if (!video) return ctx.reply('Gagal ambil video, API lagi down. Coba lagi 1 menit.');
     await ctx.replyWithVideo({ url: video }, { caption: 'Nih TikTok-nya, tanpa watermark!' });
   } catch (e) { ctx.reply('Gagal: ' + e.message); }
 });
