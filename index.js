@@ -443,10 +443,18 @@ bot.command('tiktok', async (ctx) => {
     const j = await r.json();
     const videoUrl = j.data?.play;
     if (!videoUrl) return ctx.reply('Gagal ambil video, coba link lain.');
-    const vRes = await fetch(videoUrl, { headers });
-    const buf = Buffer.from(await vRes.arrayBuffer());
-    await ctx.replyWithVideo({ source: buf, filename: 'tiktok.mp4' }, { caption: 'Nih TikTok-nya, tanpa watermark!' });
-  } catch (e) { ctx.reply('Gagal: ' + e.message); }
+    try {
+      const vRes = await fetch(videoUrl, { headers });
+      const buf = Buffer.from(await vRes.arrayBuffer());
+      await ctx.replyWithVideo({ source: buf, filename: 'tiktok.mp4' }, { caption: 'Nih TikTok-nya!' });
+    } catch {
+      // Kalo kirim file gagal, kirim link aja
+      await ctx.reply(`Vide-nya berhasil diambil, tapi gagal kirim file. Nih link-nya:\n${videoUrl}`);
+    }
+  } catch (e) { 
+    console.log(e);
+    ctx.reply('Gagal ambil video, coba lagi.'); 
+  }
 });
             
 bot.catch((err, ctx) => {
