@@ -73,24 +73,22 @@ bot.use(async (ctx, next) => {
 });
 
 const mainMenu = Markup.keyboard([
-  ["👤 Profil", "🏓 Ping"],
-  ["🆔 ID Saya", "🕒 Waktu"],
-  ["🤖 AI", "🔎 Search"],
-  ["🎮 Hiburan", "📚 Bantuan"]
+  ["👤 Profil", "🆔 ID Saya"],
+  ["🤖 AI", "🔍 Search"],
+  ["🎵 Download TikTok", "📚 Bantuan"]
 ]).resize();
-
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
 *Umum*
 /start - Mulai bot
 /menu - Tampilkan menu
 /help - Bantuan
-/ping - Cek kecepatan bot
+
 /id - ID Telegram
 /profile - Profil
-/time - Waktu server
-/joke - Lelucon
-/dadu - Lempar dadu
+
+
+
 
 *AI & pencarian*
 /ai pertanyaan - Tanya AI (perlu GEMINI_API_KEY)
@@ -127,69 +125,23 @@ bot.start(async (ctx) => {
 });
 bot.command("menu", (ctx) => ctx.reply("🤖 MENU MULTIBOT PRO", mainMenu));
 bot.command("help", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
-bot.command("ping", async (ctx) => {
-  const start = Date.now();
-  const msg = await ctx.reply("🏓 Mengukur...");
-  await ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined, `🏓 Pong! ${Date.now() - start} ms`);
-});
+
 bot.command("id", (ctx) => ctx.reply(`🆔 ID Telegram kamu: ${ctx.from.id}`));
 bot.command("profile", (ctx) => {
   const u = ctx.from;
   ctx.reply(`👤 PROFIL\nNama: ${[u.first_name, u.last_name].filter(Boolean).join(" ")}\nUsername: ${u.username ? "@" + u.username : "Tidak ada"}\nID: ${u.id}`);
 });
-bot.command("time", (ctx) => ctx.reply(`🕒 ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`));
 
 bot.hears("👤 Profil", (ctx) => ctx.reply(`👤 Nama: ${ctx.from.first_name}\nID: ${ctx.from.id}\nUsername: ${ctx.from.username ? "@" + ctx.from.username : "-"}`));
-bot.hears("🏓 Ping", async (ctx) => {
-  const t = Date.now(); const m = await ctx.reply("🏓 ...");
-  await ctx.telegram.editMessageText(ctx.chat.id, m.message_id, undefined, `🏓 Pong ${Date.now() - t} ms`);
-});
+
 bot.hears("🆔 ID Saya", (ctx) => ctx.reply(`🆔 ID: ${ctx.from.id}`));
-bot.hears("🕒 Waktu", (ctx) => ctx.reply(`🕒 ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`));
+
 bot.hears("📚 Bantuan", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
-bot.hears("🎮 Hiburan", (ctx) => ctx.reply("🎮 Hiburan:\n/joke\n/dadu\n/tebak\n/suit batu|gunting|kertas"));
+
 bot.hears("🤖 AI", (ctx) => ctx.reply("Ketik /ai diikuti pertanyaanmu. Contoh: /ai jelaskan fotosintesis"));
 bot.hears("🔎 Search", (ctx) => ctx.reply("Ketik /search diikuti kata kunci. Contoh: /search tata surya"));
 
-const jokes = [
-  "Kenapa komputer suka hujan? Karena ada Windows!",
-  "Kenapa ikan hidup di air? Kalau di darat namanya jalan-jalan!",
-  "Apa bedanya kamu dan kalender? Kalender punya tanggal, kamu punya masa depan!"
-];
-bot.command("joke", (ctx) => ctx.reply("😂 " + jokes[Math.floor(Math.random() * jokes.length)]));
-bot.command("dadu", (ctx) => ctx.replyWithDice());
-bot.command("tebak", (ctx) => {
-  const n = Math.floor(Math.random() * 10) + 1;
-  ctx.reply(`🎯 Tebak angka 1-10! Kirim jawaban dengan /jawab angka`, {
-    reply_markup: { force_reply: true }
-  }).then((m) => {
-    const games = readJson(path.join(DATA_DIR, "games.json"), {});
-    games[String(ctx.from.id)] = n;
-    writeJson(path.join(DATA_DIR, "games.json"), games);
-  });
-});
-bot.command("jawab", (ctx) => {
-  const guess = Number((ctx.message.text.split(/\s+/)[1] || "").trim());
-  const gamesFile = path.join(DATA_DIR, "games.json");
-  const games = readJson(gamesFile, {});
-  const answer = games[String(ctx.from.id)];
-  if (!answer) return ctx.reply("Mulai permainan dengan /tebak dulu.");
-  delete games[String(ctx.from.id)];
-  writeJson(gamesFile, games);
-  if (guess === answer) return ctx.reply("🎉 Benar! Kamu hebat.");
-  return ctx.reply(`Belum tepat. Angkanya ${answer}. Coba lagi dengan /tebak.`);
-});
-bot.command("suit", (ctx) => {
-  const choices = ["batu", "gunting", "kertas"];
-  const user = (ctx.message.text.split(/\s+/)[1] || "").toLowerCase();
-  if (!choices.includes(user)) return ctx.reply("Gunakan: /suit batu, /suit gunting, atau /suit kertas");
-  const botChoice = choices[Math.floor(Math.random() * 3)];
-  let result = user === botChoice ? "Seri!" :
-    ((user === "batu" && botChoice === "gunting") ||
-     (user === "gunting" && botChoice === "kertas") ||
-     (user === "kertas" && botChoice === "batu")) ? "Kamu menang! 🎉" : "Bot menang!";
-  ctx.reply(`Kamu: ${user}\nBot: ${botChoice}\n${result}`);
-});
+
 
 bot.command("search", async (ctx) => {
   const query = ctx.message.text.replace(/^\/search(@\w+)?\s*/i, "").trim();
@@ -454,7 +406,9 @@ bot.command('tiktok', async (ctx) => {
   } catch (e) { 
     console.log(e);
     ctx.reply('Gagal ambil video, coba lagi.'); 
-  }
+  });
+bot.hears("🎵 Download TikTok", (ctx) => {
+  ctx.reply("🎵 Kirim link TikTok-nya!\n\nContoh:\n/tiktok https://vt.tiktok.com/xxxxx");
 });
             
 bot.catch((err, ctx) => {
