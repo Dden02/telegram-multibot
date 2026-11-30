@@ -433,45 +433,20 @@ bot.command("broadcast", async (ctx) => {
   }
   ctx.reply(`✅ Broadcast selesai.\nBerhasil: ${success}\nGagal: ${failed}`);
 });
-// === DOWNLOADER - YT & TIKTOK ===
-bot.command('menu', (ctx) => {
-  const nama = ctx.from.first_name;
-  const status = ctx.from.id === OWNER_ID ? 'Owner 👑' : 'User';
-  ctx.reply(`✦ INFO KAMU\n◇ Nama : ${nama}\n◇ Status : ${status}\n◇ Limit : Unlimited ♾️\n\n✦ DOWNLOADER\n◇ /ytmp3 [link] - YT jadi Lagu\n◇ /ytmp4 [link] - YT jadi Video\n◇ /tiktok [link] - TikTok no watermark`);
-});
-
-bot.command('ytmp3', async (ctx) => {
-  const url = ctx.message.text.split(' ')[1];
-  if (!url) return ctx.reply('Kirim gini: /ytmp3 https://youtu.be/xxxx');
-  await ctx.reply('⏳ Lagi download MP3, tunggu bentar...');
-  try {
-    await execFileAsync('yt-dlp', ['-x', '--audio-format', 'mp3', '-o', 'lagu.%(ext)s', url]);
-    await ctx.replyWithAudio({ source: 'lagu.mp3' });
-    fs.unlinkSync('lagu.mp3');
-  } catch (e) { ctx.reply('Gagal download: ' + e.message); }
-});
-
-bot.command('ytmp4', async (ctx) => {
-  const url = ctx.message.text.split(' ')[1];
-  if (!url) return ctx.reply('Kirim gini: /ytmp4 https://youtu.be/xxxx');
-  await ctx.reply('⏳ Lagi download MP4, tunggu bentar...');
-  try {
-    await execFileAsync('yt-dlp', ['-f', 'mp4', '-o', 'video.%(ext)s', url]);
-    await ctx.replyWithVideo({ source: 'video.mp4' });
-    fs.unlinkSync('video.mp4');
-  } catch (e) { ctx.reply('Gagal download: ' + e.message); }
-});
-
+// === DOWNLOADER API - NO YT-DLP ===
 bot.command('tiktok', async (ctx) => {
   const url = ctx.message.text.split(' ')[1];
   if (!url) return ctx.reply('Kirim gini: /tiktok [link tiktok]');
-  await ctx.reply('⏳ Lagi download TikTok, tunggu bentar...');
+  await ctx.reply('⏳ Lagi download TikTok...');
   try {
-    await execFileAsync('yt-dlp', ['-o', 'tiktok.%(ext)s', url]);
-    await ctx.replyWithVideo({ source: 'tiktok.mp4', caption: 'Nih TikTok-nya, tanpa watermark!' });
-    fs.unlinkSync('tiktok.mp4');
-  } catch (e) { ctx.reply('Gagal download: ' + e.message); }
+    const res = await fetch(`https://api.tikwm.com/api/?url=${encodeURIComponent(url)}`);
+    const json = await res.json();
+    const video = json.data?.play;
+    if (!video) return ctx.reply('Gagal ambil video, coba link lain.');
+    await ctx.replyWithVideo({ url: video }, { caption: 'Nih TikTok-nya, tanpa watermark!' });
+  } catch (e) { ctx.reply('Gagal: ' + e.message); }
 });
+
             
 bot.catch((err, ctx) => {
   console.error("Bot error:", err);
