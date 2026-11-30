@@ -119,7 +119,7 @@ Catatan: fitur AI memerlukan API key sendiri. Downloader memerlukan yt-dlp dan f
 
 bot.start(async (ctx) => {
   await ctx.reply(
-    `👋 Halo ${ctx.from.first_name || "teman"}!👋\n\n🤖 Selamat Datang Di MultiBot Pro. Silahkan Pilih Menu Di Bawah.`,
+    `Halo ${ctx.from.first_name || "teman"}!👋\n\n🤖 Selamat Datang Di MultiBot Pro. Silahkan Pilih Menu Di Bawah.`,
     mainMenu
   );
 });
