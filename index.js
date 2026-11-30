@@ -74,7 +74,7 @@ bot.use(async (ctx, next) => {
 
 const mainMenu = Markup.keyboard([
   ["👤 Profil", "🆔 ID Saya"],
-  ["🤖 AI", "🔍 Search"],
+  ["🤖 AI"],
   ["🎵 Download TikTok", "📚 Bantuan"]
 ]).resize();
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
@@ -90,9 +90,9 @@ const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
 
 
-*AI & pencarian*
+*AI*
 /ai pertanyaan - Tanya AI (perlu GEMINI_API_KEY)
-/search kata kunci - Cari artikel Wikipedia
+
 
 *Media*
 /sticker - Balas foto dengan /sticker untuk jadi stiker
@@ -139,28 +139,10 @@ bot.hears("🆔 ID Saya", (ctx) => ctx.reply(`🆔 ID: ${ctx.from.id}`));
 bot.hears("📚 Bantuan", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
 
 bot.hears("🤖 AI", (ctx) => ctx.reply("Ketik /ai diikuti pertanyaanmu. Contoh: /ai jelaskan fotosintesis"));
-bot.hears("🔎 Search", (ctx) => ctx.reply("Ketik /search diikuti kata kunci. Contoh: /search tata surya"));
 
 
 
-bot.command("search", async (ctx) => {
-  const query = ctx.message.text.replace(/^\/search(@\w+)?\s*/i, "").trim();
-  if (!query) return ctx.reply("Contoh: /search tata surya");
-  try {
-    const url = `https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=1&format=json`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const results = data.query?.search || [];
-    if (!results.length) return ctx.reply("Tidak ada hasil. Coba kata kunci lain.");
-    const lines = results.slice(0, 5).map((r, i) =>
-      `${i + 1}. ${r.title}\nhttps://id.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, "_"))}`
-    );
-    await ctx.reply(`🔎 Hasil pencarian:\n\n${lines.join("\n\n")}`);
-  } catch (e) {
-    ctx.reply("Pencarian gagal. Coba lagi nanti.");
-  }
-});
+
 
 bot.command("ai", async (ctx) => {
   const prompt = ctx.message.text.replace(/^\/ai(@\w+)?\s*/i, "").trim();
