@@ -101,7 +101,7 @@ for (let i = 0; i < 5; i++) {
     await new Promise(r => setTimeout(r, 2000));
   }
 }
-}
+
     const image = await Jimp.read(buffer);
     image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(95).contrast(0.08).brightness(0.05);
     const out = await image.getBufferAsync(Jimp.MIME_JPEG);
