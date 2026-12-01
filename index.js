@@ -8,6 +8,7 @@ const { execFile } = require("child_process");
 const { promisify } = require("util");
 
 const execFileAsync = promisify(execFile);
+const Jimp = require("jimp");
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const OWNER_ID = Number(process.env.OWNER_ID || 0);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
@@ -78,6 +79,28 @@ const mainMenu = Markup.keyboard([
   ["🤖 AI"],
   ["🎵 Download TikTok", "📕 Bantuan"]
 ]).resize();
+
+bot.hears('✨ HD Foto', async (ctx) => {
+  await ctx.reply('Kirim foto apa aja ke gue, nanti gue HD-in otomatis ✨\n\nLangsung kirim fotonya aja ya.');
+});
+
+bot.on('photo', async (ctx) => {
+  try {
+    await ctx.reply('⏳ Lagi di HD-in, tunggu bentar...');
+    const photo = ctx.message.photo[ctx.message.photo.length - 1];
+    const file = await ctx.telegram.getFile(photo.file_id);
+    const url = `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`;
+    const res = await fetch(url);
+    const buffer = Buffer.from(await res.arrayBuffer());
+    const image = await Jimp.read(buffer);
+    image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(95).contrast(0.08).brightness(0.05);
+    const out = await image.getBufferAsync(Jimp.MIME_JPEG);
+    await ctx.replyWithPhoto({ source: out }, { caption: '✅ Udah HD nih! ✨' });
+  } catch (e) {
+    console.log(e);
+    await ctx.reply('❌ Gagal HD-in, coba foto lain.');
+  }
+});
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
 *Umum*
