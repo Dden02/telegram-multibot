@@ -106,7 +106,15 @@ for (let i = 0; i < 5; i++) {
     const image = await Jimp.read(buffer);
     image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(95).contrast(0.08).brightness(0.05);
     const out = await image.getBufferAsync(Jimp.MIME_JPEG);
-    await ctx.replyWithPhoto({ source: out }, { caption: '✅ Udah HD nih! ✨' });
+    for (let j = 0; j < 3; j++) {
+  try {
+    await ctx.replyWithPhoto({ source: out }, { caption: '✅ HD Berhasil! by @dden_kurnia' });
+    break;
+  } catch (e) {
+    if (j === 2) throw e;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+    }
   } catch (e) {
     console.log(e);
     await ctx.reply('❌ Gagal HD-in, coba foto lain.');
