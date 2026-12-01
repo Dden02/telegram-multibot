@@ -73,9 +73,10 @@ bot.use(async (ctx, next) => {
 });
 
 const mainMenu = Markup.keyboard([
+  ["✨ HD Foto"],
   ["👤 Profil", "🆔 ID Saya"],
   ["🤖 AI"],
-  ["🎵 Download TikTok", "📚 Bantuan"]
+  ["🎵 Download TikTok", "📕 Bantuan"]
 ]).resize();
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
