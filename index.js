@@ -94,7 +94,7 @@ bot.on('photo', async (ctx) => {
     const fileUrl = (await ctx.telegram.getFileLink(photo.file_id)).href;
 for (let i = 0; i < 5; i++) {
   try {
-    axios.get(fileUrl, {
+    const res = await axios.get(fileUrl, { responseType: 'arraybuffer', timeout: 30000 });
     buffer = Buffer.from(res.data);
     break;
   } catch (e) {
