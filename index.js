@@ -90,7 +90,7 @@ bot.on('photo', async (ctx) => {
     await ctx.reply('⏳ Lagi di HD-in, tunggu bentar...');
     const photo = ctx.message.photo[ctx.message.photo.length - 1];
     const file = await ctx.telegram.getFile(photo.file_id);
-    let buffer;
+    const url = (await ctx.telegram.getFileLink(photo.file_id)).href;
     const url = file.href || file;
 for (let i = 0; i < 5; i++) {
   try {
