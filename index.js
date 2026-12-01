@@ -90,8 +90,18 @@ bot.on('photo', async (ctx) => {
     const photo = ctx.message.photo[ctx.message.photo.length - 1];
     const file = await ctx.telegram.getFile(photo.file_id);
     const url = `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`;
-    const res = await fetch(url);
-    const buffer = Buffer.from(await res.arrayBuffer());
+    let buffer;
+for (let i = 0; i < 3; i++) {
+  try {
+    const res = await fetch(url, { headers: { 'Connection': 'keep-alive' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    buffer = Buffer.from(await res.arrayBuffer());
+        break;
+  } catch (e) {
+    if (i === 2) throw e;
+    await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+  }
+}
     const image = await Jimp.read(buffer);
     image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(95).contrast(0.08).brightness(0.05);
     const out = await image.getBufferAsync(Jimp.MIME_JPEG);
