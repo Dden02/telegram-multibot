@@ -88,9 +88,9 @@ bot.hears('✨ HD Foto', async (ctx) => {
 bot.on('photo', async (ctx) => {
   try {
     await ctx.reply('⏳ Lagi di HD-in, tunggu bentar...');
-    const photo = ctx.message.photo[ctx.message.photo.length - 1];
+    const photo = ctx.message.photo[Math.max(0, ctx.message.photo.length - 2)];
     const file = await ctx.telegram.getFile(photo.file_id);
-    const url = (await ctx.telegram.getFileLink(photo.file_id)).href;
+    
     const fileUrl = (await ctx.telegram.getFileLink(photo.file_id)).href;
 for (let i = 0; i < 5; i++) {
   try {
@@ -104,7 +104,7 @@ for (let i = 0; i < 5; i++) {
 }
 
     const image = await Jimp.read(buffer);
-    image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(80).contrast(0.08).brightness(0.05);
+    image.resize(image.bitmap.width * 1.5, Jimp.AUTO).quality(80).contrast(0.08).brightness(0.05);
     const out = await image.getBufferAsync(Jimp.MIME_JPEG);
     for (let j = 0; j < 5; j++) {
   try {
