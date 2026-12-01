@@ -9,6 +9,7 @@ const { promisify } = require("util");
 
 const execFileAsync = promisify(execFile);
 const Jimp = require("jimp");
+const axios = require("axios");
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const OWNER_ID = Number(process.env.OWNER_ID || 0);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
@@ -89,18 +90,17 @@ bot.on('photo', async (ctx) => {
     await ctx.reply('⏳ Lagi di HD-in, tunggu bentar...');
     const photo = ctx.message.photo[ctx.message.photo.length - 1];
     const file = await ctx.telegram.getFile(photo.file_id);
-    const url = `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`;
     let buffer;
-for (let i = 0; i < 3; i++) {
+for (let i = 0; i < 5; i++) {
   try {
-    const res = await fetch(url, { headers: { 'Connection': 'keep-alive' } });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    buffer = Buffer.from(await res.arrayBuffer());
-        break;
+    const res = await axios.get(url, { responseType: 'arraybuffer', timeout: 30000, headers: { 'Connection': 'close' } });
+    buffer = Buffer.from(res.data);
+    break;
   } catch (e) {
-    if (i === 2) throw e;
-    await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+    if (i === 4) throw e;
+    await new Promise(r => setTimeout(r, 2000));
   }
+}
 }
     const image = await Jimp.read(buffer);
     image.resize(image.bitmap.width * 2, Jimp.AUTO).quality(95).contrast(0.08).brightness(0.05);
