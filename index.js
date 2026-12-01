@@ -112,7 +112,7 @@ for (let i = 0; i < 5; i++) {
     break;
   } catch (e) {
     if (j === 4) throw e;
-    await new Promise(r => setTimeout(r, 5000)
+    await new Promise(r => setTimeout(r, 5000));
   }
     }
   } catch (e) {
