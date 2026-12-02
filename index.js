@@ -104,7 +104,7 @@ for (let i = 0; i < 2; i++) {
 }
 
     const image = await Jimp.read(buffer);
-    image.resize(image.bitmap.width * 1.5, Jimp.AUTO).quality(80).contrast(0.08).brightness(0.05);
+    image.resize(image.bitmap.width * 1.5, Jimp.AUTO).quality(80);
     const out = await image.getBufferAsync(Jimp.MIME_JPEG);
     for (let j = 0; j < 2; j++) {
   try {
