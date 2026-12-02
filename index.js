@@ -134,13 +134,23 @@ Catatan: fitur AI memerlukan API key sendiri. Downloader memerlukan yt-dlp dan f
 bot.start(async (ctx) => {
   await ctx.reply(
     `Halo ${ctx.from.first_name || "teman"}!👋\n\n🤖 Selamat Datang Di MultiBot Pro. Silahkan Pilih Menu Di Bawah.`,
-    mainMenu
+    getMainMenu(ctx.from.id === ADMIN_ID)
   );
 });
-bot.command("menu", (ctx) => ctx.reply("🤖 MENU MULTIBOT PRO", mainMenu));
-bot.command("help", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
 
-bot.command("id", (ctx) => ctx.reply(`🆔 ID Telegram kamu: ${ctx.from.id}`));
+bot.command("menu", (ctx) => ctx.reply("🤖 MENU MULTIBOT PRO", getMainMenu(ctx.from.id === ADMIN_ID)));
+bot.command("help", (ctx) => {
+  if (ctx.from.id !== ADMIN_ID) {
+    return;
+  }
+  return ctx.reply(helpText, { parse_mode: "Markdown" });
+});
+bot.hears("📕 Bantuan", (ctx) => {
+  if (ctx.from.id !== ADMIN_ID) {
+    return;
+  }
+  return ctx.reply(helpText, { parse_mode: "Markdown" });
+});
 bot.command("profile", (ctx) => {
   const u = ctx.from;
   ctx.reply(`👤 PROFIL\nNama: ${[u.first_name, u.last_name].filter(Boolean).join(" ")}\nUsername: ${u.username ? "@" + u.username : "Tidak ada"}\nID: ${u.id}`);
