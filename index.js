@@ -140,7 +140,7 @@ bot.hears("👤 Profil", (ctx) => ctx.reply(`👤 Nama: ${ctx.from.first_name}\n
 
 bot.hears("🆔 ID Saya", (ctx) => ctx.reply(`🆔 ID: ${ctx.from.id}`));
 
-bot.hears("📚 Bantuan", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
+bot.hears("📕 Bantuan", (ctx) => ctx.reply(helpText, { parse_mode: "Markdown" }));
 
 bot.hears("🤖 AI", (ctx) => ctx.reply("Ketik /ai diikuti pertanyaanmu. Contoh: /ai jelaskan fotosintesis"));
 
