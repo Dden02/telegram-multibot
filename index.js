@@ -74,12 +74,22 @@ bot.use(async (ctx, next) => {
   return next();
 });
 
-const mainMenu = Markup.keyboard([
-  ["👤 Profil", "🆔 ID Saya"],
-  ["🤖 AI"],
-  ["🎵 Download TikTok", "📕 Bantuan"]
-]).resize();
+const ADMIN_ID = 8912334165;
 
+function getMainMenu(isAdmin) {
+  if (isAdmin) {
+    return Markup.keyboard([
+      ["👤 Profil", "🆔 ID Saya"],
+      ["🤖 AI"],
+      ["🎵 Download TikTok", "📕 Bantuan"]
+    ]).resize();
+  }
+  return Markup.keyboard([
+    ["👤 Profil", "🆔 ID Saya"],
+    ["🤖 AI"],
+    ["🎵 Download TikTok"]
+  ]).resize();
+}
 
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
