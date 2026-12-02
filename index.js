@@ -75,51 +75,12 @@ bot.use(async (ctx, next) => {
 });
 
 const mainMenu = Markup.keyboard([
-  ["✨ HD Foto"],
   ["👤 Profil", "🆔 ID Saya"],
   ["🤖 AI"],
   ["🎵 Download TikTok", "📕 Bantuan"]
 ]).resize();
 
-bot.hears('✨ HD Foto', async (ctx) => {
-  await ctx.reply('Kirim foto apa aja ke gue, nanti gue HD-in otomatis ✨\n\nLangsung kirim fotonya aja ya.');
-});
 
-bot.on('photo', async (ctx) => {
-  try {
-    await ctx.reply('⏳ Lagi di HD-in, tunggu bentar...');
-    const photo = ctx.message.photo[Math.max(0, ctx.message.photo.length - 2)];
-    const file = await ctx.telegram.getFile(photo.file_id);
-    
-    const fileUrl = (await ctx.telegram.getFileLink(photo.file_id)).href;
-for (let i = 0; i < 2; i++) {
-  try {
-    const res = await axios.get(fileUrl, { responseType: 'arraybuffer', timeout: 30000 });
-    buffer = Buffer.from(res.data);
-    break;
-  } catch (e) {
-    if (i === 1) throw e;
-    await new Promise(r => setTimeout(r, 2000));
-  }
-}
-
-    const image = await Jimp.read(buffer);
-    image.resize(image.bitmap.width * 1.5, Jimp.AUTO).quality(80);
-    const out = await image.getBufferAsync(Jimp.MIME_JPEG);
-    for (let j = 0; j < 2; j++) {
-  try {
-    await ctx.replyWithPhoto({ source: out }, { caption: '✅ HD Berhasil! by @dden_kurnia' });
-    break;
-  } catch (e) {
-    if (j === 1) throw e;
-    await new Promise(r => setTimeout(r, 5000));
-  }
-    }
-  } catch (e) {
-    console.log(e);
-    await ctx.reply('❌ Gagal HD-in, coba foto lain.');
-  }
-});
 const helpText = `🤖 *TELEGRAM MULTIBOT PRO*
 
 *Umum*
